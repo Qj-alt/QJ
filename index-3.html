@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QJSTORE — Robux Store</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:linear-gradient(135deg,#fff0f7,#ffe0ef);color:#6d3b55;min-height:100vh}
+header{padding:24px 6%;display:flex;justify-content:space-between;align-items:center;background:#fff8fc;box-shadow:0 2px 12px #d98aae33;position:sticky;top:0;z-index:10}
+.logo{font-size:28px;font-weight:800;color:#e85c9b}.logo span{color:#8f5b75}
+.cart-btn{border:0;background:#f06aa5;color:white;padding:12px 18px;border-radius:25px;font-weight:bold;cursor:pointer}
+.hero{text-align:center;padding:55px 20px 30px}.hero h1{font-size:42px;color:#df5793}.hero p{margin-top:10px;color:#8a6173}
+.container{max-width:1100px;margin:auto;padding:25px 20px 60px}
+.section-title{text-align:center;margin:20px 0 25px;font-size:27px;color:#d9508e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #ffd0e4;border-radius:20px;padding:22px;text-align:center;box-shadow:0 8px 20px #d98aae22}
+.robux{font-size:25px;font-weight:bold;color:#e25391}.price{font-size:20px;font-weight:bold;margin:10px 0 16px}
+.card button{border:0;background:#f26ca6;color:#fff;padding:10px 18px;border-radius:20px;cursor:pointer;font-weight:bold}
+.card button:hover,.cart-btn:hover{background:#dc4f8f}
+.info{margin-top:35px;background:#fff8fc;border-radius:22px;padding:25px;line-height:1.8}
+form{display:grid;gap:12px;margin-top:15px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #f4bfd5;border-radius:12px;outline:none}
+.submit{border:0;background:#e85d9b;color:white;padding:14px;border-radius:14px;font-weight:bold;cursor:pointer}
+#cart{display:none;position:fixed;right:18px;top:85px;width:min(390px,calc(100% - 36px));background:#fff;border-radius:20px;padding:20px;box-shadow:0 12px 35px #7b456044;z-index:20}
+.cart-item{display:flex;justify-content:space-between;border-bottom:1px solid #f4d3e0;padding:10px 0}
+.total{font-size:20px;font-weight:bold;text-align:right;margin:15px 0}
+.empty{text-align:center;padding:15px;color:#9b7182}
+footer{text-align:center;padding:25px;background:#fff8fc;color:#956477}
+@media(max-width:600px){.hero h1{font-size:34px}header{padding:18px 5%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">QJ<span>STORE</span> 🎀</div>
+  <button class="cart-btn" onclick="toggleCart()">🛒 Keranjang (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero">
+  <h1>QJSTORE 🍓</h1>
+  <p>Robux murah, cepat & terpercaya ✨</p>
+</section>
+
+<main class="container">
+  <h2 class="section-title">Pricelist Robux</h2>
+  <div class="grid" id="products"></div>
+
+  <div class="info">
+    <h2>📝 Form Order</h2>
+    <form id="orderForm">
+      <input id="username" required placeholder="Username Roblox">
+      <input id="whatsapp" required placeholder="Nomor WhatsApp">
+      <select id="payment" required>
+        <option value="">Pilih pembayaran</option>
+        <option>QRIS</option>
+        <option>DANA</option>
+        <option>OVO</option>
+        <option>GoPay</option>
+      </select>
+      <textarea id="note" rows="3" placeholder="Catatan (opsional)"></textarea>
+      <button class="submit" type="submit">💗 Pesan Sekarang</button>
+    </form>
+  </div>
+</main>
+
+<div id="cart">
+  <h2>🛒 Keranjang</h2>
+  <div id="cartItems"></div>
+  <div class="total">Total: <span id="total">Rp 0</span></div>
+  <button class="submit" style="width:100%" onclick="checkout()">Lanjut Order via WhatsApp</button>
+</div>
+
+<footer>© 2026 QJSTORE — Roblox Robux Store 💗</footer>
+
+<script>
+const products=[
+ [50,9000],[100,18000],[200,36000],[300,54000],[400,72000],
+ [500,90000],[600,108000],[700,126000],[800,144000],[900,162000],[1000,180000]
+];
+let cart=[];
+
+function rupiah(n){return 'Rp '+n.toLocaleString('id-ID')}
+function renderProducts(){
+ document.getElementById('products').innerHTML=products.map(([r,p])=>`
+ <div class="card">
+   <div class="robux">🍓 ${r} R</div>
+   <div class="price">${rupiah(p)}</div>
+   <button onclick="addCart(${r},${p})">Tambah</button>
+ </div>`).join('');
+}
+function addCart(r,p){
+ cart.push({r,p});
+ renderCart();
+}
+function renderCart(){
+ document.getElementById('count').textContent=cart.length;
+ document.getElementById('cartItems').innerHTML=cart.length?cart.map((x,i)=>`
+ <div class="cart-item"><span>${x.r} R</span><b>${rupiah(x.p)}</b>
+ <button onclick="removeCart(${i})" style="border:0;background:none;color:#e85c9b">✕</button></div>`).join(''):'<div class="empty">Keranjang masih kosong 💗</div>';
+ document.getElementById('total').textContent=rupiah(cart.reduce((a,b)=>a+b.p,0));
+}
+function removeCart(i){cart.splice(i,1);renderCart()}
+function toggleCart(){
+ const el=document.getElementById('cart');
+ el.style.display=el.style.display==='block'?'none':'block';
+}
+function checkout(){
+ if(!cart.length){alert('Keranjang masih kosong!');return}
+ const username=document.getElementById('username').value.trim();
+ const wa=document.getElementById('whatsapp').value.trim();
+ const payment=document.getElementById('payment').value;
+ if(!username||!wa||!payment){alert('Isi form order terlebih dahulu.');return}
+ const items=cart.map(x=>`${x.r}R - ${rupiah(x.p)}`).join('%0A');
+ const total=rupiah(cart.reduce((a,b)=>a+b.p,0));
+ const msg=`Halo QJSTORE 🎀%0A%0ASaya mau order Robux:%0A${items}%0A%0AUsername: ${username}%0ANo. WhatsApp: ${wa}%0APembayaran: ${payment}%0ATotal: ${total}`;
+ window.open('https://wa.me/6288229057296?text='+msg,'_blank');
+}
+document.getElementById('orderForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!cart.length){alert('Tambahkan produk ke keranjang terlebih dahulu.');return}
+ checkout();
+});
+renderProducts();renderCart();
+</script>
+</body>
+</html>
